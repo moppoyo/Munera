@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Attendance System - Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #000;
+            color: #fff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .apple-gradient {
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+        }
+        .status-circle {
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* スライダーUIのスタイル */
+        .slider-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            position: relative;
+            height: 64px;
+            overflow: hidden;
+        }
+        .slider-handle {
+            background: #fff;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            transition: transform 0.1s;
+        }
+        .page { display: none; animation: fadeIn 0.5s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* PC版テーブル用 */
+        .admin-table th { font-weight: 500; color: #888; border-bottom: 1px solid #222; padding: 16px; }
+        .admin-table td { padding: 16px; border-bottom: 1px solid #111; }
+    </style>
+</head>
+<body>
+
+<!-- VIEW SWITCHER (PROTOTYPE ONLY) -->
+<div class="fixed top-4 left-4 z-50 flex gap-2">
+    <button onclick="switchDevice('mobile')" class="px-3 py-1 bg-white/10 text-xs rounded-full border border-white/20">Mobile View</button>
+    <button onclick="switchDevice('pc')" class="px-3 py-1 bg-white/10 text-xs rounded-full border border-white/20">PC View</button>
+</div>
+
+<!-- ==========================================
+     MOBILE VIEW (STAFF)
+     ========================================== -->
+<div id="mobile-container" class="max-w-[430px] mx-auto min-h-screen relative overflow-hidden bg-black shadow-2xl">
+    
+    <!-- Header -->
+    <header class="p-8 flex justify-between items-center">
+        <div>
+            <p class="text-xs text-zinc-500 tracking-widest uppercase">Tuesday, May 24</p>
+            <h1 class="text-2xl font-semibold mt-1">Good morning, Ken.</h1>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-zinc-700 to-zinc-400"></div>
+    </header>
+
+    <!-- Page: Dashboard -->
+    <main id="mobile-home" class="page active px-8 pt-4">
+        <!-- Status Circle -->
+        <div class="relative flex justify-center py-12">
+            <div class="w-64 h-64 rounded-full border border-white/5 flex flex-col items-center justify-center relative">
+                <div class="absolute inset-0 rounded-full border-t-2 border-white/30 rotate-45"></div>
+                <span class="text-xs text-zinc-500 tracking-widest uppercase">Current Status</span>
+                <span class="text-4xl font-light mt-2 tracking-tighter">OFF DUTY</span>
+            </div>
+        </div>
+
+        <!-- Single Action Slider -->
+        <div class="mt-8">
+            <div class="slider-track" id="main-slider">
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span class="text-sm font-medium text-white/40 tracking-wide">Slide to Clock-in</span>
+                </div>
+                <div id="handle" class="slider-handle shadow-lg">
+                    <i data-lucide="chevron-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 gap-4 mt-12">
+            <div class="glass p-5 rounded-3xl apple-gradient">
+                <p class="text-[10px] text-zinc-500 uppercase tracking-widest">This Month</p>
+                <p class="text-xl mt-2">162h <span class="text-xs text-zinc-600">45m</span></p>
+            </div>
+            <div class="glass p-5 rounded-3xl apple-gradient">
+                <p class="text-[10px] text-zinc-500 uppercase tracking-widest">Overtime</p>
+                <p class="text-xl mt-2 text-orange-200">12h <span class="text-xs text-orange-900">20m</span></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Page: Application -->
+    <main id="mobile-apply" class="page px-8 pt-4">
+        <h2 class="text-2xl font-light mb-8">Application</h2>
+        <div class="space-y-4">
+            <div onclick="alert('Camera starting...')" class="glass p-8 rounded-3xl border-dashed border-white/20 flex flex-col items-center justify-center gap-3">
+                <i data-lucide="camera" class="w-8 h-8 text-zinc-400"></i>
+                <p class="text-sm text-zinc-400">Scan Receipt</p>
+            </div>
+            <div class="glass p-6 rounded-3xl space-y-4">
+                <div class="flex justify-between items-center border-bottom border-white/5 pb-2">
+                    <span class="text-sm text-zinc-400">Type</span>
+                    <span class="text-sm">Transport Expense</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-zinc-400">Amount</span>
+                    <input type="text" placeholder="¥0" class="bg-transparent text-right outline-none">
+                </div>
+            </div>
+            <button class="w-full py-4 bg-white text-black rounded-full font-medium mt-4">Submit</button>
+        </div>
+    </main>
+
+    <!-- Mobile Nav -->
+    <nav class="absolute bottom-0 w-full glass border-t border-white/10 px-10 py-6 flex justify-between items-center">
+        <button onclick="showMobilePage('home')" class="text-white"><i data-lucide="clock"></i></button>
+        <button onclick="showMobilePage('home')" class="text-zinc-600"><i data-lucide="calendar"></i></button>
+        <button onclick="showMobilePage('apply')" class="text-zinc-600"><i data-lucide="file-text"></i></button>
+        <button onclick="showMobilePage('home')" class="text-zinc-600"><i data-lucide="bar-chart-2"></i></button>
+    </nav>
+</div>
+
+<!-- ==========================================
+     PC VIEW (BACK OFFICE)
+     ========================================== -->
+<div id="pc-container" class="min-h-screen bg-[#050505] hidden flex">
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-white/5 flex flex-col p-6">
+        <div class="text-xl font-bold tracking-tighter mb-12 px-2">LUXE <span class="font-light text-zinc-500">ADMIN</span></div>
+        <nav class="space-y-1">
+            <a href="#" onclick="showPcPage('dash')" class="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl text-sm transition-all">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-white"></i> Dashboard
+            </a>
+            <a href="#" onclick="showPcPage('list')" class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:text-white text-sm transition-all">
+                <i data-lucide="users" class="w-4 h-4"></i> Attendance
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:text-white text-sm transition-all">
+                <i data-lucide="clipboard-check" class="w-4 h-4"></i> Approvals
+                <span class="ml-auto bg-orange-500 text-[10px] text-white px-1.5 py-0.5 rounded-full">3</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-zinc-500 hover:text-white text-sm transition-all">
+                <i data-lucide="settings" class="w-4 h-4"></i> Control Panel
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col">
+        <header class="h-20 border-bottom border-white/5 flex items-center justify-between px-10">
+            <h2 id="pc-title" class="text-lg font-medium">Dashboard Overview</h2>
+            <div class="flex items-center gap-4 text-xs text-zinc-400">
+                <span>System Status: <span class="text-green-500">Stable</span></span>
+                <div class="w-8 h-8 rounded-full bg-zinc-800"></div>
+            </div>
+        </header>
+
+        <main id="pc-dash" class="pc-page active p-10">
+            <!-- Metrics -->
+            <div class="grid grid-cols-4 gap-6 mb-12">
+                <div class="glass p-6 rounded-3xl">
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-widest mb-2">Pending Approvals</p>
+                    <p class="text-3xl font-light">12</p>
+                </div>
+                <div class="glass p-6 rounded-3xl">
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-widest mb-2">Active Staff</p>
+                    <p class="text-3xl font-light">48 / 50</p>
+                </div>
+                <div class="glass p-6 rounded-3xl border-red-900/30">
+                    <p class="text-[10px] text-red-500 uppercase tracking-widest mb-2">Location Alert</p>
+                    <p class="text-3xl font-light text-red-400">3</p>
+                </div>
+                <div class="glass p-6 rounded-3xl">
+                    <p class="text-[10px] text-zinc-500 uppercase tracking-widest mb-2">Total Monthly OT</p>
+                    <p class="text-3xl font-light">142h</p>
+                </div>
+            </div>
+
+            <!-- Urgent Attention Table -->
+            <h3 class="text-sm text-zinc-500 uppercase tracking-widest mb-4">Needs Action</h3>
+            <div class="glass rounded-3xl overflow-hidden">
+                <table class="w-full admin-table text-left text-sm">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sato Kenji</td>
+                            <td>09:02 <span class="text-zinc-600 text-[10px] ml-1">Actual</span></td>
+                            <td><span class="text-red-400">Shinjuku (2.4km off)</span></td>
+                            <td>Clock-in</td>
+                            <td><span class="px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 text-[10px]">ALERT</span></td>
+                            <td><button class="text-zinc-400 hover:text-white">Review</button></td>
+                        </tr>
+                        <tr>
+                            <td>Tanaka Anna</td>
+                            <td>18:30</td>
+                            <td>Headquarters</td>
+                            <td>Overtime</td>
+                            <td><span class="px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-500 text-[10px]">PENDING</span></td>
+                            <td><button class="text-zinc-400 hover:text-white">Review</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <main id="pc-list" class="pc-page hidden p-10">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="text-sm text-zinc-500 uppercase tracking-widest">Attendance Records</h3>
+                <button class="bg-white text-black px-4 py-2 rounded-full text-xs font-medium">Export CSV</button>
+            </div>
+            <div class="glass rounded-3xl overflow-hidden">
+                <table class="w-full admin-table text-left text-sm text-zinc-300">
+                    <!-- Similar table structure with more rows -->
+                    <thead><tr><th>Name</th><th>Date</th><th>In</th><th>Out</th><th>Work Time</th></tr></thead>
+                    <tbody>
+                        <tr><td>Suzuki Ichiro</td><td>2024.05.23</td><td>09:58</td><td>18:02</td><td>8h 04m</td></tr>
+                        <tr><td>Takahashi Mai</td><td>2024.05.23</td><td>10:00</td><td>19:00</td><td>8h 00m</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // Device Switching
+    function switchDevice(type) {
+        document.getElementById('mobile-container').classList.toggle('hidden', type !== 'mobile');
+        document.getElementById('pc-container').classList.toggle('hidden', type !== 'pc');
+    }
+
+    // Mobile Navigation
+    function showMobilePage(id) {
+        document.querySelectorAll('#mobile-container .page').forEach(p => p.classList.remove('active'));
+        document.getElementById('mobile-' + id).classList.add('active');
+        
+        // Update Icons Color
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.replace('text-white', 'text-zinc-600'));
+        event.currentTarget.classList.replace('text-zinc-600', 'text-white');
+    }
+
+    // PC Navigation
+    function showPcPage(id) {
+        document.querySelectorAll('.pc-page').forEach(p => p.classList.add('hidden'));
+        document.getElementById('pc-' + id).classList.remove('hidden');
+        document.getElementById('pc-title').innerText = (id === 'dash' ? 'Dashboard Overview' : 'Attendance List');
+    }
+
+    // Slider Interactivity (Simple Prototype)
+    const handle = document.getElementById('handle');
+    const slider = document.getElementById('main-slider');
+    let isDragging = false;
+
+    handle.addEventListener('mousedown', startDrag);
+    handle.addEventListener('touchstart', startDrag);
+    window.addEventListener('mousemove', drag);
+    window.addEventListener('touchmove', drag);
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('touchend', endDrag);
+
+    function startDrag(e) { isDragging = true; }
+    function drag(e) {
+        if (!isDragging) return;
+        const rect = slider.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left - 28;
+        const maxX = rect.width - 60;
+        if (x >= 0 && x <= maxX) {
+            handle.style.transform = `translateX(${x}px)`;
+            if (x > maxX * 0.9) {
+                handle.style.backgroundColor = '#4ade80';
+                handle.innerHTML = '<i data-lucide="check"></i>';
+                lucide.createIcons();
+            }
+        }
+    }
+    function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        const rect = slider.getBoundingClientRect();
+        const currentX = parseInt(handle.style.transform.replace('translateX(', '').replace('px)', '')) || 0;
+        if (currentX < (rect.width - 64) * 0.9) {
+            handle.style.transform = 'translateX(0px)';
+        } else {
+            alert('Clock-in Successful at Headquarters');
+            handle.style.transform = 'translateX(0px)';
+            handle.style.backgroundColor = '#fff';
+            handle.innerHTML = '<i data-lucide="chevron-right"></i>';
+            lucide.createIcons();
+        }
+    }
+</script>
+</body>
+</html>
